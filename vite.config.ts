@@ -1,6 +1,23 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
+/**
+ * Strip the `crossorigin` attribute from built HTML tags.
+ * Tauri serves assets via a custom protocol that does not send CORS headers.
+ * WebView2 on Windows blocks <script type="module" crossorigin> and
+ * <link rel="stylesheet" crossorigin> when the server lacks CORS headers,
+ * which prevents the main bundle and CSS from loading in the exe.
+ */
+function stripCrossorigin() {
+  return {
+    name: 'strip-crossorigin',
+    enforce: 'post' as const,
+    transformIndexHtml(html: string) {
+      return html.replace(/\s+crossorigin(?:="[^"]*")?/g, '')
+    },
+  }
+}
+
 // Tauri-friendly Vite config:
 //  - Fixed port 1420 (matches tauri.conf.json devUrl)
 //  - Strict port so Tauri always finds the dev server
@@ -9,7 +26,7 @@ import react from '@vitejs/plugin-react'
 //  - CodeMirror 6 packages excluded from optimizeDeps to prevent
 //    silent instanceof failures from duplicate instances.
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), stripCrossorigin()],
 
   // Tauri expects a fixed port; fail if it can't be used
   clearScreen: false,
@@ -48,9 +65,6 @@ export default defineConfig({
   // CodeMirror 6 packages excluded from optimizeDeps to prevent
   // silent instanceof failures from duplicate instances.
   optimizeDeps: {
-    esbuildOptions: {
-      target: 'es2022',
-    },
     exclude: ['codemirror', '@codemirror/state', '@codemirror/view', '@codemirror/commands', '@codemirror/language', '@codemirror/lang-javascript', '@codemirror/autocomplete', '@codemirror/lint', '@codemirror/search', '@lezer/common', '@lezer/highlight', '@lezer/lr'],
   },
 

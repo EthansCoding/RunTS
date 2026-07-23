@@ -1,15 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRunTSStore, type LogLevel } from '../lib/store.ts'
 import styles from './ConsolePane.module.css'
-
-const levels: { key: LogLevel | 'all'; label: string }[] = [
-  { key: 'all', label: 'All' },
-  { key: 'log', label: 'Log' },
-  { key: 'info', label: 'Info' },
-  { key: 'warn', label: 'Warn' },
-  { key: 'error', label: 'Error' },
-  { key: 'debug', label: 'Debug' },
-]
 
 const levelIcons: Record<LogLevel, string> = {
   log: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
@@ -38,7 +29,6 @@ function serializeData(data: unknown): string {
 
 export function ConsolePane() {
   const { logs, clearLogs, addLog, runCode, isRunning } = useRunTSStore()
-  const [filter, setFilter] = useState<LogLevel | 'all'>('all')
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
 
   // Seed demo logs once on mount so every level is visible.
@@ -48,11 +38,6 @@ export function ConsolePane() {
       addLog('info', 'TypeScript compiler ready')
     }
   }, [addLog, logs.length])
-
-  const filteredLogs = useMemo(() => {
-    if (filter === 'all') return logs
-    return logs.filter((log) => log.level === filter)
-  }, [logs, filter])
 
   const copyAll = async () => {
     const text = logs
@@ -84,22 +69,6 @@ export function ConsolePane() {
             </svg>
             Console
           </span>
-          <div className={styles.filterGroup} role="group" aria-label="Filter logs">
-            {levels.map(({ key, label }) => (
-              <button
-                key={key}
-                type="button"
-                className={`${styles.filterButton} ${filter === key ? styles.filterActive : ''}`}
-                onClick={() => setFilter(key)}
-                aria-pressed={filter === key}
-              >
-                {key !== 'all' && (
-                  <span className={`${styles.levelDot} ${styles[`levelDot${key.charAt(0).toUpperCase()}${key.slice(1)}` as keyof typeof styles]}`} aria-hidden="true" />
-                )}
-                {label}
-              </button>
-            ))}
-          </div>
         </div>
 
         <div className={styles.toolbarRight}>
@@ -131,7 +100,7 @@ export function ConsolePane() {
       </div>
 
       <div className={styles.output} role="log" aria-live="polite" aria-label="Console output">
-        {filteredLogs.length === 0 ? (
+        {logs.length === 0 ? (
           <div className={styles.empty}>
             <svg className={styles.emptyIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -140,7 +109,7 @@ export function ConsolePane() {
             <span className={styles.emptyHint}>Press Run or Ctrl+Enter to execute your code.</span>
           </div>
         ) : (
-          filteredLogs.map((log) => {
+          logs.map((log) => {
             const capLevel = log.level.charAt(0).toUpperCase() + log.level.slice(1)
             return (
               <div

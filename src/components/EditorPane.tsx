@@ -26,9 +26,15 @@ export function EditorPane({ theme }: EditorPaneProps) {
   const [fontsReady, setFontsReady] = useState(false)
 
   // Wait for webfonts to finish loading before creating the editor.
+  // Include a timeout fallback: in some environments (e.g. Tauri webview)
+  // fonts.ready may never resolve, which would permanently block editor mount.
   useEffect(() => {
     if (typeof document !== 'undefined' && 'fonts' in document) {
-      document.fonts.ready.then(() => setFontsReady(true))
+      const timeout = setTimeout(() => setFontsReady(true), 3000)
+      document.fonts.ready
+        .then(() => setFontsReady(true))
+        .catch(() => setFontsReady(true))
+        .finally(() => clearTimeout(timeout))
     } else {
       setFontsReady(true)
     }
@@ -72,17 +78,23 @@ export function EditorPane({ theme }: EditorPaneProps) {
     const initialCode = useRunTSStore.getState().code
     const initialTheme = useRunTSStore.getState().theme
 
-    const view = new EditorView({
-      state: EditorState.create({
-        doc: initialCode,
-        extensions: [
-          ...baseExtensions,
-          langCompartment.current.of(javascript({ typescript: true, jsx: true })),
-          themeCompartment.current.of(getCmTheme(initialTheme)),
-        ],
-      }),
-      parent: containerRef.current,
-    })
+    let view: EditorView
+    try {
+      view = new EditorView({
+        state: EditorState.create({
+          doc: initialCode,
+          extensions: [
+            ...baseExtensions,
+            langCompartment.current.of(javascript({ typescript: true, jsx: true })),
+            themeCompartment.current.of(getCmTheme(initialTheme)),
+          ],
+        }),
+        parent: containerRef.current,
+      })
+    } catch (err) {
+      console.error('[EditorPane] Failed to create editor:', err)
+      return
+    }
 
     viewRef.current = view
 

@@ -30,25 +30,34 @@ export function AppShell({ theme }: AppShellProps) {
     startSize: number
   } | null>(null)
 
-  const startSidebarResize = useCallback(() => {
-    activeResize.current = {
-      type: 'sidebar',
-      startX: 0,
-      startY: 0,
-      startSize: sidebarWidth,
-    }
-  }, [sidebarWidth])
+  const startSidebarResize = useCallback(
+    (event: React.MouseEvent) => {
+      document.body.classList.add('is-resizing')
+      activeResize.current = {
+        type: 'sidebar',
+        startX: event.clientX,
+        startY: 0,
+        startSize: sidebarWidth,
+      }
+    },
+    [sidebarWidth],
+  )
 
-  const startRightResize = useCallback(() => {
-    activeResize.current = {
-      type: 'right',
-      startX: 0,
-      startY: 0,
-      startSize: rightWidth,
-    }
-  }, [rightWidth])
+  const startRightResize = useCallback(
+    (event: React.MouseEvent) => {
+      document.body.classList.add('is-resizing')
+      activeResize.current = {
+        type: 'right',
+        startX: event.clientX,
+        startY: 0,
+        startSize: rightWidth,
+      }
+    },
+    [rightWidth],
+  )
 
   const startTranspiledResize = useCallback((event: React.MouseEvent) => {
+    document.body.classList.add('is-resizing')
     activeResize.current = {
       type: 'transpiled',
       startX: event.clientX,
@@ -63,11 +72,12 @@ export function AppShell({ theme }: AppShellProps) {
       if (!resize) return
 
       if (resize.type === 'sidebar') {
-        const next = Math.min(320, Math.max(180, event.clientX))
+        const delta = event.clientX - resize.startX
+        const next = Math.min(320, Math.max(180, resize.startSize + delta))
         setSidebarWidth(next)
       } else if (resize.type === 'right') {
-        const containerWidth = window.innerWidth
-        const next = Math.min(480, Math.max(260, containerWidth - event.clientX))
+        const delta = event.clientX - resize.startX
+        const next = Math.min(480, Math.max(260, resize.startSize - delta))
         setRightWidth(next)
       } else if (resize.type === 'transpiled') {
         const delta = resize.startY - event.clientY
@@ -80,6 +90,7 @@ export function AppShell({ theme }: AppShellProps) {
 
     function handleMouseUp() {
       activeResize.current = null
+      document.body.classList.remove('is-resizing')
     }
 
     window.addEventListener('mousemove', handleMouseMove)

@@ -24,9 +24,15 @@ export function TranspiledView({ theme, visible, onToggle }: TranspiledViewProps
   const [fontsReady, setFontsReady] = useState(false)
 
   // Wait for webfonts before creating the editor.
+  // Include a timeout fallback: in some environments (e.g. Tauri webview)
+  // fonts.ready may never resolve, which would permanently block editor mount.
   useEffect(() => {
     if (typeof document !== 'undefined' && 'fonts' in document) {
-      document.fonts.ready.then(() => setFontsReady(true))
+      const timeout = setTimeout(() => setFontsReady(true), 3000)
+      document.fonts.ready
+        .then(() => setFontsReady(true))
+        .catch(() => setFontsReady(true))
+        .finally(() => clearTimeout(timeout))
     } else {
       setFontsReady(true)
     }
@@ -50,18 +56,24 @@ export function TranspiledView({ theme, visible, onToggle }: TranspiledViewProps
 
     const initialTheme = useRunTSStore.getState().theme
 
-    const view = new EditorView({
-      state: EditorState.create({
-        doc: useRunTSStore.getState().transpiledCode,
-        extensions: [
-          ...baseExtensions,
-          // Plain JS — no TypeScript, no JSX for transmiled output
-          javascript({ typescript: false, jsx: false }),
-          themeCompartment.current.of(getCmTheme(initialTheme)),
-        ],
-      }),
-      parent: containerRef.current,
-    })
+    let view: EditorView
+    try {
+      view = new EditorView({
+        state: EditorState.create({
+          doc: useRunTSStore.getState().transpiledCode,
+          extensions: [
+            ...baseExtensions,
+            // Plain JS — no TypeScript, no JSX for transmiled output
+            javascript({ typescript: false, jsx: false }),
+            themeCompartment.current.of(getCmTheme(initialTheme)),
+          ],
+        }),
+        parent: containerRef.current,
+      })
+    } catch (err) {
+      console.error('[TranspiledView] Failed to create editor:', err)
+      return
+    }
 
     viewRef.current = view
 

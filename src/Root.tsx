@@ -6,7 +6,6 @@
 
 import { useEffect } from 'react';
 import App from './App.tsx';
-import './styles/index.css';
 
 export function Root() {
   useEffect(() => {

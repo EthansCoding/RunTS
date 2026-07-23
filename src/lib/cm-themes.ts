@@ -6,26 +6,32 @@ import { palettes } from './palettes.ts'
 
 /**
  * Shared HighlightStyle for all palettes.
- * Uses CSS custom-property references so the actual colors are driven by
- * the `data-theme` attribute on <html> — no reconfiguration needed.
+ *
+ * Each spec uses an explicit `class` property instead of `color` so that
+ * CM6 skips its style-mod StyleModule entirely (no random class names,
+ * no runtime <style> injection). The actual colors live in the static
+ * CSS rules in global.css (`.cm-hl-*`), which reference CSS custom
+ * properties set by the current `data-theme` on <html>. This makes
+ * syntax highlighting work even in Tauri's WebView2 where style-mod's
+ * dynamically injected <style> tags fail under the tauri:// protocol.
  */
 const highlightStyle = HighlightStyle.define([
-  { tag: t.keyword, color: 'var(--syntax-keyword)' },
-  { tag: [t.string, t.regexp], color: 'var(--syntax-string)' },
-  { tag: [t.comment, t.lineComment, t.blockComment], color: 'var(--syntax-comment)' },
-  { tag: t.number, color: 'var(--syntax-number)' },
-  { tag: t.function(t.variableName), color: 'var(--syntax-function)' },
-  { tag: t.typeName, color: 'var(--syntax-type)' },
-  { tag: t.variableName, color: 'var(--syntax-variable)' },
-  { tag: t.propertyName, color: 'var(--syntax-variable)' },
-  { tag: [t.bool, t.null], color: 'var(--syntax-keyword)' },
-  { tag: t.operator, color: 'var(--text-primary)' },
-  { tag: t.punctuation, color: 'var(--text-primary)' },
-  { tag: t.bracket, color: 'var(--text-primary)' },
-  { tag: t.attributeName, color: 'var(--syntax-function)' },
-  { tag: t.attributeValue, color: 'var(--syntax-string)' },
-  { tag: t.tagName, color: 'var(--syntax-keyword)' },
-  { tag: t.self, color: 'var(--syntax-keyword)' },
+  { tag: t.keyword, class: 'cm-hl-keyword' },
+  { tag: [t.string, t.regexp], class: 'cm-hl-string' },
+  { tag: [t.comment, t.lineComment, t.blockComment], class: 'cm-hl-comment' },
+  { tag: t.number, class: 'cm-hl-number' },
+  { tag: t.function(t.variableName), class: 'cm-hl-function' },
+  { tag: t.typeName, class: 'cm-hl-type' },
+  { tag: t.variableName, class: 'cm-hl-variable' },
+  { tag: t.propertyName, class: 'cm-hl-variable' },
+  { tag: [t.bool, t.null], class: 'cm-hl-keyword' },
+  { tag: t.operator, class: 'cm-hl-operator' },
+  { tag: t.punctuation, class: 'cm-hl-punctuation' },
+  { tag: t.bracket, class: 'cm-hl-bracket' },
+  { tag: t.attributeName, class: 'cm-hl-function' },
+  { tag: t.attributeValue, class: 'cm-hl-string' },
+  { tag: t.tagName, class: 'cm-hl-keyword' },
+  { tag: t.self, class: 'cm-hl-keyword' },
 ])
 
 /**

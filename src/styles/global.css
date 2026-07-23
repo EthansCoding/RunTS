@@ -163,10 +163,23 @@ ol {
   box-shadow: var(--focus-ring);
 }
 
-/* Selection */
-::selection {
-  background-color: var(--accent);
-  color: var(--accent-text);
+/* Selection — handled by CM6 in editor areas, scoped here for non-editor text */
+.cm-editor ::selection {
+  background-color: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+/* Console output selection: subtler to avoid garish blue blocks */
+[role="log"] ::selection {
+  background-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  color: inherit;
+}
+
+/* Disable text selection while resizing panels */
+body.is-resizing,
+body.is-resizing * {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: col-resize !important;
 }
 
 /* App shell */
@@ -180,6 +193,144 @@ ol {
   border: none;
   min-height: 100%;
   background-color: var(--bg-app);
+}
+
+/* ------------------------------------------------------------------ */
+/* CM6 Static Stylesheet                                               */
+/* CodeMirror 6 injects its theme via `style-mod` at runtime.          */
+/* In Tauri's WebView2 (tauri:// protocol) the injected <style> tags   */
+/* can fail to apply, leaving editors invisible. These static rules    */
+/* replicate the EditorView.theme() output so the editor renders       */
+/* correctly even when style-mod doesn't work.                         */
+/* ------------------------------------------------------------------ */
+
+/* Syntax highlighting tokens — mirrors the explicit `class`-based      */
+/* HighlightStyle in cm-themes.ts. Each class maps to a CSS custom      */
+/* property defined by the current data-theme, so theme switching        */
+/* works automatically.                                                 */
+.cm-hl-keyword   { color: var(--syntax-keyword); }
+.cm-hl-string    { color: var(--syntax-string); }
+.cm-hl-comment   { color: var(--syntax-comment); font-style: italic; }
+.cm-hl-number    { color: var(--syntax-number); }
+.cm-hl-function  { color: var(--syntax-function); }
+.cm-hl-type      { color: var(--syntax-type); }
+.cm-hl-variable  { color: var(--syntax-variable); }
+.cm-hl-operator  { color: var(--text-primary); }
+.cm-hl-punctuation { color: var(--text-primary); }
+.cm-hl-bracket   { color: var(--text-primary); }
+
+.cm-editor {
+  position: relative !important;
+  box-sizing: border-box;
+  display: flex !important;
+  flex-direction: column;
+  color: var(--text-primary);
+  background-color: var(--bg-app);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.cm-editor.cm-focused {
+  outline: none;
+}
+
+.cm-scroller {
+  display: flex !important;
+  align-items: flex-start !important;
+  height: 100%;
+  overflow-x: auto;
+  position: relative;
+  z-index: 0;
+  overflow-anchor: none;
+  font-family: var(--font-mono);
+  line-height: 1.4;
+}
+
+.cm-content {
+  margin: 0;
+  flex-grow: 2;
+  flex-shrink: 0;
+  display: block;
+  white-space: pre;
+  word-wrap: normal;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 4px 0;
+  outline: none;
+  caret-color: var(--accent);
+  font-family: var(--font-mono);
+}
+
+.cm-gutters {
+  flex-shrink: 0;
+  display: flex;
+  height: 100%;
+  box-sizing: border-box;
+  z-index: 200;
+  background-color: var(--bg-app);
+  color: var(--text-muted);
+  border-right: 1px solid var(--border-subtle);
+}
+
+.cm-lineNumbers .cm-gutterElement {
+  padding: 0 8px 0 4px;
+}
+
+.cm-activeLine {
+  background-color: var(--bg-panel);
+}
+
+.cm-activeLineGutter {
+  background-color: var(--bg-panel);
+  color: var(--text-secondary);
+}
+
+.cm-selectionBackground,
+.cm-editor ::selection {
+  background-color: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.cm-matchingBracket {
+  background-color: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--accent);
+}
+
+.cm-cursor,
+.cm-dropCursor {
+  border-left-color: var(--accent);
+}
+
+.cm-tooltip {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+
+.cm-foldPlaceholder {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+}
+
+.cm-panels {
+  background-color: var(--bg-panel);
+  color: var(--text-primary);
+}
+
+.cm-panel.cm-search {
+  background-color: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+}
+
+.cm-searchMatch {
+  background-color: color-mix(in srgb, var(--accent-yellow) 20%, transparent);
+  border-radius: 2px;
+}
+
+.cm-searchMatch.cm-searchMatch-selected {
+  background-color: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 /* Utility */
