@@ -333,6 +333,64 @@ body.is-resizing * {
   background-color: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
+/* Autocomplete panel */
+.cm-tooltip-autocomplete {
+  background-color: var(--bg-elevated) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-lg) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 12.5px !important;
+  overflow: hidden !important;
+}
+
+.cm-tooltip-autocomplete > ul {
+  max-height: 240px !important;
+  padding: 4px 0 !important;
+}
+
+.cm-tooltip-autocomplete > ul > li {
+  padding: 3px 8px !important;
+  line-height: 1.4 !important;
+  cursor: pointer !important;
+}
+
+.cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background-color: color-mix(in srgb, var(--accent) 15%, transparent) !important;
+  color: var(--text-primary) !important;
+}
+
+.cm-tooltip-autocomplete > ul > li .cm-completionLabel {
+  color: var(--text-primary) !important;
+}
+
+.cm-tooltip-autocomplete > ul > li .cm-completionDetail {
+  color: var(--text-muted) !important;
+  font-style: italic;
+  margin-left: 0.5em;
+}
+
+.cm-tooltip-autocomplete > ul > li .cm-completionIcon {
+  width: 1.2em !important;
+  height: 1.2em !important;
+}
+
+.cm-completionInfo {
+  background-color: var(--bg-elevated) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-lg) !important;
+  color: var(--text-secondary) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 12.5px !important;
+  padding: 6px 10px !important;
+}
+
+.cm-completionInfo .cm-completionProperty,
+.cm-completionInfo .cm-completionType {
+  color: var(--syntax-type) !important;
+}
+
 /* Utility */
 .sr-only {
   position: absolute;

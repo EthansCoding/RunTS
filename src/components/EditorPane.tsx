@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { EditorState, Compartment } from '@codemirror/state'
 import { EditorView, lineNumbers, keymap, highlightActiveLine, highlightActiveLineGutter, drawSelection } from '@codemirror/view'
-import { defaultKeymap, history, indentWithTab } from '@codemirror/commands'
+import { defaultKeymap, history, indentMore, indentLess } from '@codemirror/commands'
 import { bracketMatching, indentOnInput, indentUnit } from '@codemirror/language'
-import { closeBrackets } from '@codemirror/autocomplete'
+import { autocompletion, closeBrackets, acceptCompletion } from '@codemirror/autocomplete'
 import { javascript } from '@codemirror/lang-javascript'
 import { getCmTheme } from '../lib/cm-themes.ts'
 import { useRunTSStore } from '../lib/store.ts'
@@ -50,12 +50,17 @@ export function EditorPane({ theme }: EditorPaneProps) {
       highlightActiveLineGutter(),
       bracketMatching(),
       closeBrackets(),
+      autocompletion(),
       indentOnInput(),
       history(),
       EditorState.tabSize.of(2),
       indentUnit.of('  '),
       keymap.of(defaultKeymap),
-      keymap.of([indentWithTab]),
+      keymap.of([{
+        key: 'Tab',
+        run: (view) => acceptCompletion(view) || indentMore(view),
+        shift: indentLess,
+      }]),
       EditorView.updateListener.of((update) => {
         if (update.docChanged && !isExternalWrite.current) {
           setCode(update.state.doc.toString())

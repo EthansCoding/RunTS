@@ -1,7 +1,7 @@
 # RunTS
 
 > A professional **TypeScript playground** for learning — live compile, run, and explore.
-> Built with Tauri 2 (native Windows on ARM), React, and Monaco.
+> Built with Tauri 2 (native Windows on ARM), React 19, and CodeMirror 6.
 
 RunTS gives you a fast, beautiful scratchpad for writing TypeScript. Type code on the left; the app transpiles it with `esbuild-wasm`, runs it in a sandboxed Web Worker, and streams console output on the right. Switch between six hand-tuned themes. Auto-runs on idle so you see results as you type.
 
@@ -84,7 +84,7 @@ To sign the `.exe` and avoid SmartScreen warnings, set the `TAURI_SIGNING_PRIVAT
 ```
 +----------------+     postMessage     +-------------------+
 |  React +       |  ----------------->  |  Web Worker       |
-|  Monaco        |   (TS source)        |  (sandbox)        |
+|  CodeMirror 6  |   (TS source)        |  (sandbox)        |
 |  (main thread) |                      |                   |
 |                |  <-----------------  |  esbuild-wasm     |
 |  - editor      |    (events)          |   - transform()   |
@@ -93,7 +93,7 @@ To sign the `.exe` and avoid SmartScreen warnings, set the `TAURI_SIGNING_PRIVAT
 +----------------+                      +-------------------+
 ```
 
-1. You type code in the Monaco editor.
+1. You type code in the CodeMirror 6 editor.
 2. On idle (or when you press **Run**), the main thread posts the source to a dedicated Web Worker.
 3. The Worker dynamically imports `esbuild-wasm` and transpiles TypeScript → JavaScript (target: ES2020, IIFE format with inline source maps).
 4. The Worker patches `console` methods, then `new Function(transpiledJs)()` to evaluate. `console.log`/`.info`/`.warn`/`.error`/`.debug` calls are serialized and streamed back to the main thread.
@@ -114,41 +114,49 @@ RunTS/
 ├── tsconfig.app.json               # TS config (ES2023, strict)
 │
 ├── src/
-│   ├── main.tsx                    # React entry
-│   ├── App.tsx                     # App shell (composed from components/*)
+│   ├── main.tsx                    # React entry; restores theme pre-paint
+│   ├── App.tsx                     # Thin shell that composes AppShell
 │   ├── Root.tsx                    # Splash-removal wrapper
 │   │
-│   ├── components/                 # UI components (TitleBar, EditorPane, …)
-│   │   ├── TitleBar.tsx
-│   │   ├── ThemePicker.tsx
-│   │   ├── StatusBar.tsx
-│   │   └── …
+│   ├── components/                 # UI components (each has .tsx + .module.css)
+│   │   ├── AppShell.tsx            # Main layout: sidebar + editor stack + console, resize splitters
+│   │   ├── TitleBar.tsx            # Header with run button, theme picker, sidebar toggle
+│   │   ├── EditorPane.tsx          # CodeMirror 6 editor (TypeScript mode)
+│   │   ├── TranspiledView.tsx      # Read-only CodeMirror 6 showing transpiled JS output
+│   │   ├── ConsolePane.tsx         # Log output display
+│   │   ├── SnippetsSidebar.tsx     # Categorized snippet browser with search
+│   │   ├── StatusBar.tsx           # Bottom bar with cursor position and run info
+│   │   └── ThemePicker.tsx         # Theme dropdown selector
 │   │
 │   ├── workers/
-│   │   └── ts-runner.worker.ts     # Sandbox worker (esbuild + eval)
+│   │   └── ts-runner.worker.ts     # Sandbox worker (esbuild-wasm transpile + eval)
 │   │
 │   ├── lib/
-│   │   ├── ts-runner.ts            # Main-thread worker facade
-│   │   ├── worker-protocol.ts      # Shared worker message types
-│   │   ├── themes.ts               # Theme metadata (labels, swatches)
-│   │   └── monaco-themes.ts        # Monaco theme definitions
+│   │   ├── store.ts                # useRunTSStore — the zustand store actually used by all components
+│   │   ├── ts-runner.ts            # Main-thread worker facade; owns the Worker, multiplexes runs by id
+│   │   ├── worker-protocol.ts      # Shared types for Worker message protocol
+│   │   ├── themes.ts               # Theme id whitelist + metadata (labels, swatches, isDark)
+│   │   ├── cm-themes.ts            # CodeMirror 6 theme extension builder (CSS-class-based highlighting)
+│   │   ├── palettes.ts             # Color palette definitions for all 6 themes
+│   │   └── utils.ts                # Small utilities (shortId, clamp, formatDuration, isTauri)
 │   │
 │   ├── hooks/
-│   │   ├── useTheme.ts             # Applies data-theme to <html>
-│   │   ├── useRunner.ts            # runNow() + useAutoRun()
+│   │   ├── useTheme.ts             # Thin wrapper over store theme
+│   │   ├── useRunner.ts            # runNow() + useAutoRun() — imports from dead app-store.ts
 │   │   └── useDebouncedEffect.ts   # Tiny debounce helper
 │   │
 │   ├── store/
-│   │   └── app-store.ts            # zustand store (code, theme, logs, …)
+│   │   └── app-store.ts            # Dead code — useAppStore (old zustand store with persist middleware)
 │   │
 │   ├── data/
-│   │   └── snippets.ts             # Curated learning snippets
+│   │   └── snippets.ts             # Curated learning snippets (imported only by dead app-store.ts)
 │   │
-│   └── styles/
-│       ├── tokens.css              # [data-theme="…"] color variables
-│       ├── global.css              # Reset, typography, focus rings
-│       ├── layout.css              # Three-pane grid + splitters
-│       └── index.css               # Entry that imports the three above
+│   ├── styles/
+│   │   ├── tokens.css              # [data-theme="…"] color variable definitions
+│   │   ├── global.css              # Reset, typography, focus rings, CM6 .cm-hl-* syntax classes
+│   │   └── index.css               # Entry that imports tokens.css + global.css
+│   │
+│   └── assets/                     # hero.png, react.svg, vite.svg (static assets)
 │
 ├── src-tauri/                      # Tauri (Rust) backend
 │   ├── Cargo.toml
@@ -175,14 +183,8 @@ RunTS/
 | Action              | Shortcut          |
 |---------------------|-------------------|
 | Run code            | `Ctrl/Cmd + Enter`|
-| Auto-run toggle     | `Ctrl/Cmd + .`    |
-| Toggle transpiled   | `Ctrl/Cmd + I`    |
-| Toggle sidebar      | `Ctrl/Cmd + B`    |
-| Cycle theme         | `Ctrl/Cmd + T`    |
-| Clear console       | `Ctrl/Cmd + K`    |
-| Format code         | `Shift + Alt + F` |
 
-*(Shortcuts are wired in the TitleBar — extend as needed.)*
+*(Only **Run code** is wired as a global shortcut in `AppShell.tsx`. Other shortcuts — auto-run toggle, transpiled toggle, sidebar, theme cycle, clear console, format — are not yet implemented.)*
 
 ---
 
@@ -192,10 +194,10 @@ RunTS/
 - **React 19** — UI
 - **Vite 8** — dev server + bundler
 - **TypeScript 6** — strict mode
-- **Monaco Editor 0.52** — VS Code's editor
+- **CodeMirror 6** — lightweight, extensible code editor (no Monaco)
 - **esbuild-wasm 0.25** — in-browser TS transpilation
 - **zustand 5** — minimal global state
-- **CSS Modules + custom properties** — theming without runtime cost
+- **CSS custom properties + CSS Modules** — theming without runtime cost
 
 ---
 
