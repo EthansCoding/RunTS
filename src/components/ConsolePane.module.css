@@ -1,0 +1,302 @@
+.consolePane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background-color: var(--bg-panel);
+  color: var(--text-primary);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 10px;
+  background-color: var(--bg-panel);
+  border-bottom: 1px solid var(--border-subtle);
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.toolbarLeft,
+.toolbarRight {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.icon {
+  width: 12px;
+  height: 12px;
+}
+
+.filterGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+}
+
+.filterButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background-color: transparent;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.filterButton:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-elevated);
+}
+
+.filterActive {
+  color: var(--text-primary);
+  background-color: var(--bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.levelDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.levelDotLog { background-color: var(--text-muted); }
+.levelDotInfo { background-color: var(--info); }
+.levelDotWarn { background-color: var(--warning); }
+.levelDotError { background-color: var(--error); }
+.levelDotDebug { background-color: var(--text-secondary); }
+
+.actionButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.actionButton:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-elevated);
+}
+
+.output {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: start;
+  padding: 5px 12px;
+  border-left: 2px solid transparent;
+  animation: entry-in 180ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes entry-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.entry:hover {
+  background-color: var(--bg-elevated);
+}
+
+.entryLog { border-left-color: var(--text-muted); }
+.entryInfo { border-left-color: var(--info); }
+.entryWarn { border-left-color: var(--warning); }
+.entryError { border-left-color: var(--error); }
+.entryDebug { border-left-color: var(--text-secondary); }
+
+.timestamp {
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+  user-select: none;
+  padding-top: 1px;
+}
+
+.levelIcon {
+  width: 12px;
+  height: 12px;
+  margin-top: 3px;
+  flex: 0 0 auto;
+}
+
+.levelIconLog { color: var(--text-muted); }
+.levelIconInfo { color: var(--info); }
+.levelIconWarn { color: var(--warning); }
+.levelIconError { color: var(--error); }
+.levelIconDebug { color: var(--text-secondary); }
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: var(--text-primary);
+}
+
+.message {
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.entryError .message {
+  color: var(--error);
+}
+
+.entryWarn .message {
+  color: var(--warning);
+}
+
+.dataToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.dataToggle:hover {
+  color: var(--accent-hover);
+}
+
+.dataPreview {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.dataBlock {
+  margin-top: 4px;
+  padding: 6px 8px;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  text-align: center;
+  padding: 24px;
+}
+
+.emptyIcon {
+  width: 32px;
+  height: 32px;
+  opacity: 0.5;
+}
+
+.emptyHint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.runControls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--border-subtle);
+  background-color: var(--bg-panel);
+}
+
+.runButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+  font-size: 13px;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.runButton:hover {
+  background-color: var(--accent-hover);
+}
+
+.runButton:active {
+  transform: translateY(1px);
+}
+
+.runButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.runHint {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+}

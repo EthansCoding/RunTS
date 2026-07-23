@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d1117" />
+    <meta name="description" content="RunTS — a professional TypeScript playground for learning. Live compile, run, and explore." />
+    <title>RunTS — TypeScript Playground</title>
+    <style>
+      /* Pre-mount splash so the window never appears unstyled.
+         The real app shell replaces this on first paint. */
+      html, body, #root { height: 100%; margin: 0; background: #0d1117; color: #e6edf3; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif; }
+      #splash { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px; transition: opacity .25s ease; }
+      #splash .logo { font-weight: 700; font-size: 20px; letter-spacing: -0.01em; opacity: .9; }
+      #splash .sub { font-size: 12px; opacity: .5; letter-spacing: .04em; text-transform: uppercase; }
+      .dot { width: 6px; height: 6px; background: #58a6ff; border-radius: 50%; display: inline-block; margin: 0 3px; animation: pulse 1.2s ease-in-out infinite; }
+      .dot:nth-child(2) { animation-delay: .15s; }
+      .dot:nth-child(3) { animation-delay: .3s; }
+      @keyframes pulse { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="splash" aria-hidden="true">
+      <div class="logo">RunTS</div>
+      <div class="sub"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

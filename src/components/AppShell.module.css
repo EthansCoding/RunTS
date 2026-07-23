@@ -1,0 +1,143 @@
+.appShell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: 1fr;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--bg-app);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: auto 4px 1fr 4px minmax(260px, 360px);
+  grid-template-rows: 1fr;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebarRegion {
+  min-width: 0;
+  max-width: 280px;
+  background-color: var(--bg-panel);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: width var(--transition-base), opacity var(--transition-base);
+}
+
+.sidebarRegion.collapsed {
+  width: 40px;
+}
+
+.sidebarRegion:not(.collapsed) {
+  width: 240px;
+}
+
+.editorRegion {
+  display: flex;
+  flex-direction: column;
+  min-width: 280px;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-app);
+}
+
+.rightRegion {
+  display: flex;
+  flex-direction: column;
+  min-width: 260px;
+  min-height: 0;
+  overflow: hidden;
+  background-color: var(--bg-panel);
+  border-left: 1px solid var(--border-subtle);
+}
+
+.splitter {
+  position: relative;
+  width: 4px;
+  background-color: transparent;
+  cursor: col-resize;
+  z-index: 10;
+  transition: background-color var(--transition-fast);
+}
+
+.splitter:hover,
+.splitter.active {
+  background-color: var(--accent);
+}
+
+.splitter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  left: 1px;
+  right: 1px;
+  background-color: var(--border-subtle);
+}
+
+.splitter:hover::after,
+.splitter.active::after {
+  background-color: transparent;
+}
+
+.horizontalSplitter {
+  position: relative;
+  height: 4px;
+  cursor: row-resize;
+  width: 100%;
+  background-color: transparent;
+  z-index: 10;
+  transition: background-color var(--transition-fast);
+}
+
+.horizontalSplitter:hover,
+.horizontalSplitter.active {
+  background-color: var(--accent);
+}
+
+.horizontalSplitter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  top: 1px;
+  bottom: 1px;
+  background-color: var(--border-subtle);
+}
+
+.horizontalSplitter:hover::after,
+.horizontalSplitter.active::after {
+  background-color: transparent;
+}
+
+.editorStack {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.transpiledWrapper {
+  flex: 0 0 auto;
+  min-height: 120px;
+  max-height: 55%;
+  overflow: hidden;
+  background-color: var(--bg-input);
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .sidebarRegion,
+  .rightRegion,
+  .splitter {
+    display: none;
+  }
+}

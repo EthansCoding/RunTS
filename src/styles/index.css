@@ -1,0 +1,7 @@
+/* RunTS — single entry point for all styles.
+   The design system (tokens + base) is split into separate files so
+   designers can iterate on each layer without conflicts. */
+
+@import './tokens.css';
+@import './global.css';
+@import './layout.css';
